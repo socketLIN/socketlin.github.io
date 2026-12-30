@@ -106,6 +106,14 @@
   .parts th { width: 8.5rem; padding-right: 1rem; font-weight: 650; white-space: nowrap; }
   .parts td { color: var(--muted); }
 
+  h3 { margin: 2rem 0 0.75rem; font-size: 1.05rem; }
+  .devs { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+  .devs th, .devs td { text-align: left; vertical-align: top; padding: 0.6rem 1rem 0.6rem 0; border-top: 1px solid var(--line); }
+  .devs th:last-child, .devs td:last-child { padding-right: 0; }
+  .devs thead th { border-top: 0; padding-top: 0; font-size: 0.8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .devs tbody th { font-weight: 650; }
+  .devs td { color: var(--muted); }
+
   footer { padding: 2.25rem 0 4rem; color: var(--muted); font-size: 0.88rem; }
   footer p { margin-bottom: 0.6rem; }
 </style>
@@ -209,6 +217,42 @@ bind(s, (struct sockaddr *)&amp;addr, sizeof(addr));</code></pre>
   </div>
 </section>
 
+<section id="devices">
+  <div class="wrap">
+    <h2>Supported devices</h2>
+    <p><code>sllin</code> and <code>sdlin</code> can act as a LIN master or a bus monitor on any UART that can send a break. Answering as a slave is stricter: the UART has to deliver each received byte at once, which means setting its receive trigger to a single byte. The FIFO control series adds that run-time control for the UARTs below.</p>
+
+    <h3>UARTs with FIFO control</h3>
+    <table class="devs">
+      <thead>
+        <tr><th>Device</th><th>Receive FIFO</th><th>Driver</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>16550A</th><td>16 bytes</td><td><code>8250</code></td></tr>
+        <tr><th>ST16650V2</th><td>32 bytes</td><td><code>8250</code></td></tr>
+        <tr><th>TI16750</th><td>64 bytes</td><td><code>8250</code></td></tr>
+        <tr><th>16C950 and 16C954</th><td>128 bytes</td><td><code>8250</code></td></tr>
+        <tr><th>WCH CH382 and CH384 (PCIe)</th><td>256 bytes</td><td><code>8250_pci</code></td></tr>
+        <tr><th>ASIX AX99100 (PCIe)</th><td>Handled as a 16C950</td><td><code>8250_pci</code></td></tr>
+        <tr><th>ARM PL011</th><td>16 or 32 bytes, by revision</td><td><code>amba-pl011</code></td></tr>
+        <tr><th>NXP i.MX UART</th><td>32 bytes</td><td><code>imx</code></td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:1rem">Another UART gains support when its driver implements the two FIFO control callbacks.</p>
+
+    <h3>USB LIN adapters</h3>
+    <table class="devs">
+      <thead>
+        <tr><th>Device</th><th>USB ID</th><th>Driver</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Microchip LIN Serial Analyzer (APGDT001)</th><td><code>04d8:0a04</code></td><td><code>mcppks</code></td></tr>
+        <tr><th>Microchip PICkit Serial Analyzer (DV164122)</th><td><code>04d8:0036</code>, bound on request</td><td><code>mcppks</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
 <section id="status">
   <div class="wrap">
     <h2>Status</h2>
@@ -222,9 +266,7 @@ bind(s, (struct sockaddr *)&amp;addr, sizeof(addr));</code></pre>
     <h2>Standing on</h2>
     <ul>
       <li><a href="https://docs.kernel.org/networking/can.html">SocketCAN</a>, whose architecture socketLIN follows closely.</li>
-      <li><a href="https://github.com/lin-bus/linux-lin/wiki">linux-lin and sllin</a>, from the Czech Technical University in Prague, started under a Volkswagen Research contract initiated by Oliver Hartkopp and maintained today by Pavel Pisa.</li>
-      <li>Christoph Fritz's <a href="https://lore.kernel.org/lkml/Y4UslxhfRPVGXzS%2F@mars/t/">2022 RFC</a> and <a href="https://lore.kernel.org/linux-input/1405110f-5a1b-40d5-b607-72081e5153d3@kernel.org/T/">2024 patch series</a>, which brought LIN to the kernel lists.</li>
-    </ul>
+      <li><a href="https://github.com/lin-bus/linux-lin/wiki">linux-lin and sllin</a>, from the Czech Technical University in Prague, started under a Volkswagen Research contract initiated by Oliver Hartkopp and maintained today by Pavel Pisa.</li>    </ul>
   </div>
 </section>
 

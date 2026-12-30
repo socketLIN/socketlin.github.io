@@ -70,8 +70,9 @@
   section { padding: 2.75rem 0; border-bottom: 1px solid var(--line); }
   h2 { margin: 0 0 1rem; font-size: 1.5rem; line-height: 1.25; letter-spacing: -0.01em; }
   p { margin: 0 0 1rem; }
-  p:last-child, ul:last-child { margin-bottom: 0; }
-  ul { margin: 0 0 1rem; padding-left: 1.2rem; }
+  p:last-child, ul:last-child, ol:last-child { margin-bottom: 0; }
+  ul, ol { margin: 0 0 1rem; padding-left: 1.2rem; }
+  ol { padding-left: 1.4rem; }
   li { margin-bottom: 0.55rem; }
   li::marker { color: var(--accent); }
   strong { font-weight: 650; }
@@ -258,6 +259,16 @@ bind(s, (struct sockaddr *)&amp;addr, sizeof(addr));</code></pre>
     <h2>Status</h2>
     <p>socketLIN is under active development on top of Linux 6.19 and is being prepared for review on the kernel mailing lists. Nothing has been merged upstream yet, and the userspace API can still change.</p>
     <p>Source and development happen at <a href="https://github.com/socketlin">github.com/socketlin</a>.</p>
+
+    <h3>Roadmap</h3>
+    <p>The plan, in order:</p>
+    <ol>
+      <li>Fix the known bugs in the FIFO control series and prepare it for an RFC.</li>
+      <li>Fix the known bugs in the socketLIN series and prepare it for an RFC.</li>
+      <li>Extend FIFO control to more UARTs.</li>
+      <li>Implement the LIN transport protocol (LIN-TP).</li>
+      <li>Build user-friendly command-line and graphical tools.</li>
+    </ol>
   </div>
 </section>
 

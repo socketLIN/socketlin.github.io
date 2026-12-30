@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Original artwork for the socketLIN project: a LIN break followed by sync edges. -->
+  <rect width="64" height="64" rx="13" fill="#0b6e69"/>
+  <path d="M8 22H14V42H32V22H38V42H44V22H50V42H56" fill="none" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

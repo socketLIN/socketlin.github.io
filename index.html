@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>socketLIN: native LIN bus sockets for Linux</title>
+<meta name="description" content="socketLIN adds the LIN bus (ISO 17987) to the Linux kernel as its own socket family, PF_LIN, modelled on SocketCAN.">
+<meta property="og:title" content="socketLIN">
+<meta property="og:description" content="Native LIN bus sockets for the Linux kernel, modelled on SocketCAN.">
+<meta property="og:type" content="website">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<style>
+  :root {
+    --bg: #fbfbf9;
+    --surface: #ffffff;
+    --text: #1c2024;
+    --muted: #5c6670;
+    --line: #e2e4e1;
+    --accent: #0b6e69;
+    --accent-soft: #e3f1ef;
+    --code-bg: #f1f3f0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12161a;
+      --surface: #191e23;
+      --text: #e6e9ec;
+      --muted: #9aa5b0;
+      --line: #2a3138;
+      --accent: #4fd1c5;
+      --accent-soft: #16302f;
+      --code-bg: #1e242a;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 17px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  .wrap { max-width: 46rem; margin: 0 auto; padding: 0 1.25rem; }
+
+  header { padding: 4.5rem 0 3rem; border-bottom: 1px solid var(--line); }
+  .mark { display: block; width: 100%; max-width: 21rem; height: auto; color: var(--accent); }
+  h1 {
+    margin: 1.75rem 0 0.5rem;
+    font-size: clamp(2.6rem, 9vw, 3.75rem);
+    line-height: 1.05;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+  h1 b { font-weight: 750; color: var(--accent); }
+  .tagline { margin: 0; font-size: 1.3rem; line-height: 1.4; color: var(--muted); max-width: 32rem; }
+  .meta { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; align-items: center; margin-top: 1.75rem; }
+  .pill {
+    display: inline-block;
+    padding: 0.2rem 0.7rem;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  a { color: var(--accent); text-underline-offset: 0.15em; }
+  a:hover { text-decoration-thickness: 2px; }
+
+  section { padding: 2.75rem 0; border-bottom: 1px solid var(--line); }
+  h2 { margin: 0 0 1rem; font-size: 1.5rem; line-height: 1.25; letter-spacing: -0.01em; }
+  p { margin: 0 0 1rem; }
+  p:last-child, ul:last-child { margin-bottom: 0; }
+  ul { margin: 0 0 1rem; padding-left: 1.2rem; }
+  li { margin-bottom: 0.55rem; }
+  li::marker { color: var(--accent); }
+  strong { font-weight: 650; }
+
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+  code { font-size: 0.88em; background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 4px; }
+  pre {
+    margin: 1.25rem 0;
+    padding: 1rem 1.1rem;
+    background: var(--code-bg);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    overflow-x: auto;
+  }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  .c { color: var(--muted); }
+
+  .note {
+    margin-top: 1.25rem;
+    padding: 0.9rem 1.1rem;
+    border-left: 3px solid var(--accent);
+    background: var(--surface);
+    border-radius: 0 8px 8px 0;
+    font-size: 0.95rem;
+  }
+
+  .parts { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+  .parts th, .parts td { text-align: left; vertical-align: top; padding: 0.6rem 0; border-top: 1px solid var(--line); }
+  .parts tr:first-child th, .parts tr:first-child td { border-top: 0; }
+  .parts th { width: 8.5rem; padding-right: 1rem; font-weight: 650; white-space: nowrap; }
+  .parts td { color: var(--muted); }
+
+  footer { padding: 2.25rem 0 4rem; color: var(--muted); font-size: 0.88rem; }
+  footer p { margin-bottom: 0.6rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <!-- Original artwork: the start of a LIN frame (break, then sync byte 0x55). -->
+    <svg class="mark" viewBox="0 0 128 40" role="img" aria-label="LIN frame header waveform: a break followed by the sync byte">
+      <path d="M4 10H14V30H52V10H60V30H66V10H72V30H78V10H84V30H90V10H96V30H102V10H108V30H114V10H124"
+            fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    </svg>
+    <h1>socket<b>LIN</b></h1>
+    <p class="tagline">Native LIN bus sockets for the Linux kernel, modelled on SocketCAN.</p>
+    <div class="meta">
+      <span class="pill">In development, not yet upstream</span>
+      <a href="https://github.com/socketlin">github.com/socketlin</a>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section id="what">
+  <div class="wrap">
+    <h2>What it is</h2>
+    <p>socketLIN adds LIN (Local Interconnect Network, ISO 17987) to the Linux kernel as its own socket family, <code>PF_LIN</code>. A LIN controller appears as a network interface. Applications open a socket, bind it to that interface and exchange frames, the same way SocketCAN works for CAN.</p>
+    <p>LIN is the low-cost, single-wire, single-master bus behind much of a car's body electronics: window lifts, seat and mirror modules, climate flaps, rain and light sensors.</p>
+    <p>The design is inspired by two projects. <a href="https://docs.kernel.org/networking/can.html">SocketCAN</a> supplied the model of a bus as a network device with a socket API. <a href="https://github.com/lin-bus/linux-lin/wiki">sllin</a> proved that an ordinary serial port and a transceiver are enough to make a Linux machine a LIN node.</p>
+<pre><code><span class="c"># a complete LIN bus, no hardware required</span>
+ip link add dev vlin0 type vlin
+ip link set vlin0 up</code></pre>
+<pre><code>int s = socket(PF_LIN, SOCK_RAW, LIN_RAW);
+
+struct sockaddr_lin addr = {
+    .lin_family  = AF_LIN,
+    .lin_ifindex = if_nametoindex("vlin0"),
+};
+bind(s, (struct sockaddr *)&amp;addr, sizeof(addr));</code></pre>
+  </div>
+</section>
+
+<section id="why">
+  <div class="wrap">
+    <h2>Why it is a project of its own</h2>
+    <p>Full LIN support is not one driver. It reaches into several kernel subsystems at once, each with its own maintainers and review process:</p>
+    <ul>
+      <li><strong>Networking.</strong> A new address family, frame format, raw protocol, network device type and link attributes.</li>
+      <li><strong>Serial and TTY.</strong> A LIN slave has to start its response shortly after the header arrives. A UART that holds received bytes in its FIFO answers too late, so the serial core and UART drivers need run-time control of the FIFO trigger level. A line discipline attaches LIN to any serial port.</li>
+      <li><strong>serdev.</strong> The same FIFO control for UARTs that are wired to a LIN transceiver on the board.</li>
+      <li><strong>Device tree.</strong> A binding that describes a LIN transceiver on a UART, so the bus can come up at boot.</li>
+      <li><strong>USB.</strong> A driver for Microchip's LIN Serial Analyzer and PICkit Serial Analyzer.</li>
+      <li><strong>Security and testing.</strong> A socket class for SELinux, a kernel selftest suite and documentation.</li>
+    </ul>
+    <p>socketLIN is where these pieces are developed and tested together, so they work as a whole before each is proposed upstream.</p>
+  </div>
+</section>
+
+<section id="why-not-socketcan">
+  <div class="wrap">
+    <h2>Why not carry LIN over SocketCAN</h2>
+    <p>That is how LIN has reached Linux so far. <a href="https://github.com/lin-bus/linux-lin/wiki">sllin</a> and the more recent <a href="https://lore.kernel.org/linux-input/1405110f-5a1b-40d5-b607-72081e5153d3@kernel.org/T/">LIN bus support</a> patch series both wrap LIN frames in CAN frames, so existing CAN tools work unchanged. It is a practical approach, and it has served users for years.</p>
+    <p>But LIN is not CAN, and the parts that differ are the parts a CAN frame has no place for:</p>
+    <ul>
+      <li><strong>Master and schedule.</strong> One master drives the bus from a schedule table. A header and its response are separate, and each frame ID has exactly one publisher.</li>
+      <li><strong>Wakeup and sleep.</strong> These are states of the bus, not frames on it.</li>
+      <li><strong>Diagnostics and transport.</strong> Diagnostic frames have their own schedule slots, and the transport protocol carries multi-frame data on top of them.</li>
+      <li><strong>The rest of the specification.</strong> Classic and enhanced checksums, sporadic and event-triggered frames with collision resolution, and LIN's own error classes.</li>
+    </ul>
+    <p>A dedicated family makes each of these a first-class part of the API, which is what full compliance with the specification needs. It also keeps SocketCAN clean: no LIN special cases in a subsystem whose users have no use for them.</p>
+    <p class="note">Wakeup, sleep and diagnostic schedule slots are implemented today. The transport protocol is planned as a second <code>PF_LIN</code> protocol next to <code>LIN_RAW</code>, the way ISO-TP sits next to <code>CAN_RAW</code>.</p>
+  </div>
+</section>
+
+<section id="why-sockets">
+  <div class="wrap">
+    <h2>Why sockets</h2>
+    <ul>
+      <li><strong>Several processes, one bus.</strong> One program claims the master role and runs the schedule. Others publish the responses for individual frame IDs. Others only listen, with filters. The kernel arbitrates between them: one master, one publisher per ID.</li>
+      <li><strong>A whole bus in software.</strong> <code>vlin</code> is a virtual LIN bus, the counterpart of <code>vcan</code>. Master, slaves and monitors run as ordinary processes on one machine, with schedules, wakeup and sleep all simulated. Applications can be developed and tested in CI with no hardware.</li>
+      <li><strong>Tools that already exist.</strong> Interfaces are managed with <code>ip link</code>, isolated with network namespaces and read with <code>poll()</code>, from any language that has a socket API. A program written against <code>vlin</code> runs unchanged on a real bus.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="parts">
+  <div class="wrap">
+    <h2>What is in the tree</h2>
+    <table class="parts">
+      <tr><th>PF_LIN core</th><td>The address family, protocol registration and receive dispatch.</td></tr>
+      <tr><th>Bus engine</th><td>Master claim, per-ID publishers and schedule tables with unconditional, sporadic, event-triggered and diagnostic slots.</td></tr>
+      <tr><th>LIN_RAW</th><td>The raw frame protocol: ID filters, error frames, wakeup and sleep events.</td></tr>
+      <tr><th>lin-dev</th><td>Shared helpers for drivers, including the host-side schedule engine.</td></tr>
+      <tr><th>vlin</th><td>The virtual bus.</td></tr>
+      <tr><th>sllin</th><td>LIN on any serial port, attached from userspace as a line discipline. It shares its name and idea with the original sllin, but speaks <code>PF_LIN</code>.</td></tr>
+      <tr><th>sdlin</th><td>LIN on a board UART, described in the device tree.</td></tr>
+      <tr><th>mcppks</th><td>Microchip LIN Serial Analyzer and PICkit Serial Analyzer over USB.</td></tr>
+      <tr><th>Selftests</th><td>A kselftest suite that runs on <code>vlin</code>, plus on-wire tests for two physical nodes.</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="status">
+  <div class="wrap">
+    <h2>Status</h2>
+    <p>socketLIN is under active development on top of Linux 6.19 and is being prepared for review on the kernel mailing lists. Nothing has been merged upstream yet, and the userspace API can still change.</p>
+    <p>Source and development happen at <a href="https://github.com/socketlin">github.com/socketlin</a>.</p>
+  </div>
+</section>
+
+<section id="credits">
+  <div class="wrap">
+    <h2>Standing on</h2>
+    <ul>
+      <li><a href="https://docs.kernel.org/networking/can.html">SocketCAN</a>, whose architecture socketLIN follows closely.</li>
+      <li><a href="https://github.com/lin-bus/linux-lin/wiki">linux-lin and sllin</a>, from the Czech Technical University in Prague, started under a Volkswagen Research contract initiated by Oliver Hartkopp.</li>
+      <li>Christoph Fritz's <a href="https://lore.kernel.org/lkml/Y4UslxhfRPVGXzS%2F@mars/t/">2022 RFC</a> and <a href="https://lore.kernel.org/linux-input/1405110f-5a1b-40d5-b607-72081e5153d3@kernel.org/T/">2024 patch series</a>, which brought LIN to the kernel lists.</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>The mark at the top of this page is the start of every LIN frame: a break, then the sync byte <code>0x55</code>.</p>
+    <p>socketLIN is an independent open-source project. LIN is standardised as ISO 17987. This project is not affiliated with or endorsed by ISO or the LIN Consortium. Linux is a registered trademark of Linus Torvalds.</p>
+  </div>
+</footer>
+
+</body>
+</html>
